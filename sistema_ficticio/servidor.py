@@ -16,12 +16,15 @@ CAMPOS = ("fornecedor", "numero", "emissao", "total")
 
 PAGINA = """<!doctype html><html lang="pt-br"><meta charset="utf-8"><title>{titulo}</title>
 <style>
- body{{font:16px system-ui,sans-serif;margin:0;background:#f3f5f8;color:#1c2733}}
- header{{background:#17324d;color:#fff;padding:14px 32px}} header a{{color:#fff;margin-left:24px}}
- main{{max-width:640px;margin:32px auto;background:#fff;padding:24px 32px;border-radius:8px}}
- label{{display:block;margin:14px 0 4px}} input{{font:inherit;width:100%;padding:8px;box-sizing:border-box}}
- button{{font:inherit;margin-top:20px;padding:10px 24px;background:#17324d;color:#fff;border:0;border-radius:6px}}
- table{{width:100%;border-collapse:collapse}} th,td{{text-align:left;padding:8px;border-bottom:1px solid #dde3ea}}
+ body{{font:16px/1.5 "Segoe UI",system-ui,sans-serif;margin:0;background:#f4f6fa;color:#0f1b33}}
+ header{{background:#0b1736;color:#fff;padding:16px 32px}} header a{{color:#c3cee6;margin-left:28px;text-decoration:none}}
+ main{{max-width:680px;margin:32px auto;background:#fff;padding:28px 36px 32px;border-radius:12px}}
+ h1{{font-size:26px;line-height:1.2;margin:0 0 16px}}
+ label{{display:block;margin:12px 0 4px;color:#55617a}}
+ input{{font:inherit;width:100%;padding:9px 12px;box-sizing:border-box;border:1px solid #aab6cc;border-radius:8px}}
+ button{{font:inherit;font-weight:600;margin-top:20px;padding:10px 28px;background:#2456d6;color:#fff;border:0;border-radius:8px}}
+ table{{width:100%;border-collapse:collapse}} th{{color:#55617a;font-size:14px}}
+ th,td{{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid #dde3ee}}
 </style>
 <header><b>Almoxarifado Fictício</b><a href="/notas">Consulta</a><a href="/notas/nova">Nova nota</a></header>
 <main><h1>{titulo}</h1>{corpo}</main></html>"""
