@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nota>
+  <numero>1001</numero>
+  <fornecedor>Papelaria Exemplo</fornecedor>
+  <emissao>2026-01-05</emissao>
+  <itens>
+    <item><descricao>Caderno</descricao><quantidade>10</quantidade><valorUnitario>12.50</valorUnitario></item>
+    <item><descricao>Caneta</descricao><quantidade>40</quantidade><valorUnitario>1.75</valorUnitario></item>
+  </itens>
+  <total>195.00</total>
+</nota>

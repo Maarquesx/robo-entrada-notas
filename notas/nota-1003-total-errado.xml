@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nota>
+  <numero>1003</numero>
+  <fornecedor>Papelaria Exemplo</fornecedor>
+  <emissao>2026-01-07</emissao>
+  <itens>
+    <item><descricao>Resma de papel</descricao><quantidade>5</quantidade><valorUnitario>30.00</valorUnitario></item>
+  </itens>
+  <total>180.00</total>
+</nota>

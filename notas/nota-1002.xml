@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nota>
+  <numero>1002</numero>
+  <fornecedor>Ferragens Modelo</fornecedor>
+  <emissao>2026-01-06</emissao>
+  <itens>
+    <item><descricao>Caixa de parafusos</descricao><quantidade>3</quantidade><valorUnitario>420.30</valorUnitario></item>
+  </itens>
+  <total>1260.90</total>
+</nota>
