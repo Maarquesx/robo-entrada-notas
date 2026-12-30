@@ -17,7 +17,7 @@ Este robô trata a tela de erro como dúvida, não como resposta. Quem decide é
 ## Como funciona
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Lê o XML] --> B{Total fecha?}
     B -- não --> R[Recusada]
     B -- sim --> C{Já está no sistema?}
