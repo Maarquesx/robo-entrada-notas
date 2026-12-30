@@ -1,78 +1,53 @@
 # Robô de entrada de notas
 
-[![testes](https://github.com/Maarquesx/robo-entrada-notas/actions/workflows/testes.yml/badge.svg)](https://github.com/Maarquesx/robo-entrada-notas/actions/workflows/testes.yml)
+Automação em Python que lê notas em XML, lança cada uma em um sistema web e **só segue depois de confirmar a gravação**.
 
-Lê notas em XML, preenche um formulário web e confere se cada uma foi gravada, **sem repetir a gravação quando o sistema falha**.
+![O robô consulta o sistema, preenche a nota, grava e confirma](docs/demonstracao.gif)
 
-![Robô preenchendo o formulário do sistema fictício, gravando e consultando as notas](docs/demonstracao.gif)
+**Python · Playwright · SQLite · testes de ponta a ponta**
 
-> Projeto de demonstração, escrito do zero. O sistema, os fornecedores e as notas são inventados.
+## O que ele resolve
 
-## O problema
+Lançar notas à mão consome tempo e abre espaço para erro de digitação. Um robô simples resolve a digitação, mas cria outro risco: lançar a mesma nota duas vezes. Este foi projetado para os dois problemas.
 
-Digitar notas em um sistema web é repetitivo, e automatizar traz um risco novo: o sistema mostra um erro, mas a nota foi gravada. Um robô que só "tenta de novo" cria uma nota duplicada.
+| Garantia | Como |
+|---|---|
+| **Nada é gravado sem querer** | O modo padrão é simulação; gravar exige `--gravar` |
+| **O que foi digitado é o que está na tela** | Cada campo é relido antes de gravar |
+| **Sem lançamento repetido** | Consulta antes e depois, e controla o envio do formulário |
+| **Problema não se espalha** | Uma nota por vez; na dúvida, o robô para e pede conferência |
+| **Tudo fica registrado** | Relatório em CSV e foto da tela de cada nota |
 
-Este robô trata a tela de erro como dúvida, não como resposta. Quem decide é a consulta ao sistema.
+## Decisões de projeto
 
-## Como funciona
+- **Confirmar pela consulta, não pela mensagem da tela.** O resultado só vale quando a nota aparece no sistema.
+- **Um clique, um envio.** Durante os testes, descobri que o Chromium pode reenviar um formulário sozinho quando a conexão cai. O robô intercepta o envio para garantir que ele aconteça uma única vez.
+- **Tela separada da regra.** Se o sistema mudar de layout, só `robo/sistema.py` muda.
 
 ```mermaid
 flowchart TD
-    A[Lê o XML] --> B{Total fecha?}
-    B -- não --> R[Recusada]
-    B -- sim --> C{Já está no sistema?}
-    C -- sim --> J[Já existia]
-    C -- não --> D[Preenche e relê a tela]
-    D --> E{Modo gravar?}
-    E -- não --> S[Simulada]
-    E -- sim --> F[Grava e consulta]
-    F -- encontrou 1 --> G[Gravada]
-    F -- qualquer outro caso --> P[Para e pede conferência]
+    A[Lê e valida o XML] --> B{Já está no sistema?}
+    B -- sim --> C[Registra e segue]
+    B -- não --> D[Preenche e relê a tela]
+    D --> E[Grava uma vez]
+    E --> F{Aparece na consulta?}
+    F -- sim --> G[Confirmada]
+    F -- não --> H[Para e pede conferência]
 ```
-
-- **Simula por padrão.** Só grava com `--gravar`.
-- **Uma nota por vez.** A próxima só começa depois que a anterior foi confirmada.
-- **Na dúvida, para.** O resto da pasta espera alguém conferir.
-- **Um clique, um envio.** Quando a conexão cai no meio do envio, o Chromium pode repetir o formulário sozinho. Um teste daqui mostrou uma nota gravada duas vezes com um clique só, e por isso o robô controla o envio.
 
 ## Como rodar
 
-Precisa de Python 3.11 ou mais novo.
+Python 3.11 ou mais novo.
 
 ```
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-python demo.py
+python demo.py --visivel
 ```
 
-Se você já tem Edge ou Chrome, pode pular a segunda linha. Use `python demo.py --visivel` para ver o navegador trabalhando.
+A demonstração sobe um sistema fictício e mostra a simulação, a gravação e uma segunda rodada sem repetição.
 
-A demonstração simula, grava com o sistema falhando de propósito e roda de novo:
-
-```
-2. Gravação (na primeira nota o sistema grava, mas mostra erro)
-  nota-1001.xml              gravada                  confirmada na consulta
-  nota-1002.xml              gravada                  confirmada na consulta
-  nota-1003-total-errado.xml recusada                 total 180.00 diferente da soma dos itens 150.00
-  Notas no sistema: 2
-
-3. Mesma pasta outra vez
-  nota-1001.xml              já existia               nada foi feito
-  nota-1002.xml              já existia               nada foi feito
-```
-
-### Passo a passo, em dois terminais
-
-```
-python -m sistema_ficticio.servidor
-```
-
-```
-python -m robo
-python -m robo --gravar
-```
-
-O relatório em CSV e as fotos da tela ficam na pasta `saida`.
+Para usar em dois terminais: `python -m sistema_ficticio.servidor` em um; `python -m robo` e `python -m robo --gravar` no outro.
 
 ## Testes
 
@@ -80,18 +55,11 @@ O relatório em CSV e as fotos da tela ficam na pasta `saida`.
 python -m unittest
 ```
 
-Os testes abrem um navegador de verdade contra o sistema fictício e cobrem erro na tela com a nota gravada, conexão que cai, sistema fora do ar e campo que não ficou como deveria.
+São 14 testes. Os de ponta a ponta usam um navegador de verdade e cobrem queda de conexão, sistema fora do ar e resposta enganosa do sistema.
 
-## Organização
+## Segurança e dados
 
-| Arquivo | Papel |
-|---|---|
-| `robo/leitor.py` | lê e valida o XML |
-| `robo/sistema.py` | tudo que depende da tela |
-| `robo/fluxo.py` | a ordem do trabalho e as decisões |
-| `sistema_ficticio/servidor.py` | o sistema web inventado |
-
-## Limites
-
-- O robô reconhece a nota por fornecedor e número.
-- Se duas pessoas ou robôs gravarem a mesma nota no mesmo instante, a duplicidade só aparece na consulta, e o robô para.
+- Sem senhas, chaves ou endereços no código.
+- XML com `DOCTYPE` é recusado, para evitar ataques por entidades.
+- O sistema fictício só responde no próprio computador.
+- Sistema, fornecedores e notas são inventados. Projeto autoral, escrito do zero para demonstração.
